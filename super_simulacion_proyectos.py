@@ -42,7 +42,7 @@ def animar_carga(texto="Simulacion eventos estocásticos"):
 
 #Proyecto 1: Simulación de líneas de espera (Banco / Aereopuerto)
 
-class SimulaciònColas:
+class SimulacionColas:
     def __init__(self, n_clientes=120, lambda_llegadas=3.0, mu_servicio=1.2, num_cajas=3):
         self.n = n_clientes
         self.lam = lambda_llegadas
@@ -127,3 +127,33 @@ class SimulaciònColas:
         print(f"{CLASS_Green}Gráfica de resultados generada: simulacion_colas.png{CLASS_Reset}\n")
 
 # Menú interactivo
+def main():
+    while True:
+        print_banner()
+        print(f"{CLASS_Bold}Seleccione un Proyecto Integragor a Ejecutar:{CLASS_Reset}")
+        print("[1] Proyecto 1: Líneas de Espera en Baco/Servicios (Teoría de Colas M/M/c)")
+        print("[2] Proyecto 2: Gestión de Inventarios & Punto de Reorden (OXXO / Retail)")
+        print("[3] Proyecto 3: Análisis Monte Carlo de Riesgo Financiero (Fintech / Inversiones)")
+        print("[4] Proyecto 4: Ejecutar los 3 proyectos en Demo Completa")
+        print("[Q] Salir del Sistema")
+
+        opc = input(f"{CLASS_Bold}Ingrese su opción: (1-4 o Q): {CLASS_Reset}").strip().lower()
+
+        if opc == '1':
+            SimulacionColas().ejecutar()
+        elif opc == '2':
+            print(f"{CLASS_Yellow}Proyecto 2 aún no implementado. Próximamente...{CLASS_Reset}\n")
+        elif opc == '3':
+            print(f"{CLASS_Yellow}Proyecto 3 aún no implementado. Próximamente...{CLASS_Reset}\n")
+        elif opc == '4':
+            SimulacionColas().ejecutar()
+            print(f"{CLASS_Yellow}Proyecto 2 aún no implementado. Próximamente...{CLASS_Reset}\n")
+            print(f"{CLASS_Yellow}Proyecto 3 aún no implementado. Próximamente...{CLASS_Reset}\n")
+        elif opc in ['q', 'quit', 'exit']:
+            print(f"{CLASS_Cyan}Gracias por usar la Suite de Simulación de Sistemas. ¡Hasta pronto!{CLASS_Reset}")
+            break
+        else:
+            print(f"{CLASS_Red}Opción inválida. Por favor, seleccione una opción válida.{CLASS_Reset}\n")
+
+if __name__ == "__main__":
+    main()
