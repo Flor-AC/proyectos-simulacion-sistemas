@@ -122,6 +122,6 @@ class SimulaciònColas:
         ax2.grid(True, linestyle='--', alpha=0.3)
 
         plt.tight_layout()
-        fig.savefig("simulacion_colas.png", dpi=300)
+        plt.savefig("simulacion_colas.png", dpi=300)
         plt.close()
         print(f"{CLASS_Green}Gráfica de resultados generada: simulacion_colas.png{CLASS_Reset}\n")
