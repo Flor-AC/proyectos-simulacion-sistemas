@@ -126,6 +126,96 @@ class SimulacionColas:
         plt.close()
         print(f"{CLASS_Green}Gráfica de resultados generada: simulacion_colas.png{CLASS_Reset}\n")
 
+#Proyecto 2: Simulación de Inventarios Estocásticos (OXXO / Amazon)
+class SimulacionInventarios:
+    def __init__(self, dias = 60, inv_inicial=120, rop=40, q_pedido=80):
+        self.dias = dias
+        self.inv_inicial = inv_inicial
+        self.rop = rop
+        self.q_pedido = q_pedido
+        
+    def ejecutar(self):
+        animar_carga("Simulando trayectoria diaria de inventario y punto de reorden (ROP)")
+        np.random.seed(25)
+        
+        inv_actual = self.inv_inicial
+        orden_camino = False
+        dias_entrega = 0
+        
+        historial = []
+        desabasto_dias = 0
+        costo_pedidos = 0
+        costo_almacen = 0
+        costo_faltantes = 0
+        
+        for d in range (1, self.dias + 1):
+            if orden_camino:
+                dias_entrega -= 1
+                if dias_entrega == 0:
+                    inv_actual += self.q_pedido
+                    orden_camino = False
+                    
+            demanda = np.random.poisson(lam=12)  # Demanda diaria promedio
+
+            if inv_actual >= demanda:
+                ventas = demanda
+                faltantes = 0
+                inv_actual -= demanda
+            else:
+                ventas = inv_actual
+                faltantes = demanda - inv_actual
+                inv_actual = 0
+                desabasto_dias += 1
+            
+            pedido_hecho = False
+            if inv_actual <= self.rop and not orden_camino:
+                orden_camino = True
+                dias_entrega = np.random.randint(2, 5)  # Lead time variable
+                pedido_hecho = True
+                costo_pedidos += 100  # Costo fijo por pedido
+            
+            costo_almacen += inv_actual * 1.5  # Costo de almacenamiento por unidad
+            costo_faltantes += faltantes * 15  # Costo por unidad faltante
+            
+            historial.append({
+                "Dia": d,
+                "Inventario Inicial": inv_actual,
+                "Demanda": demanda,
+                "Ventas": ventas,
+                "Faltantes": faltantes,
+                "Pedido en Camino": orden_camino,
+                "Pedido Hecho": pedido_hecho,
+                "Días para Llegada": dias_entrega if orden_camino else 0
+            })
+            
+            df = pd.DataFrame(historial)
+            costo_total = costo_pedidos + costo_almacen + costo_faltantes
+            
+            print(f"{CLASS_Bold}{CLASS_Cyan}📦 REPORTES DE GESTIÓN DE INVENTARIO Y CADENA DE SUMINISTRO{CLASS_Reset}") 
+            print("-" * 75) 
+            print(f"Días Evaluados              : {self.dias} días") 
+            print(f"Punto de Reorden (ROP)      : {self.rop} unidades") 
+            print(f"Tamaño de Lote (Q)          : {self.q_pedido} unidades") 
+            print(f"Costo Total de Operación    : {CLASS_Bold}${costo_total:,.2f}{CLASS_Reset}") 
+            print(f"Días con Desabasto (Stock)  : {CLASS_Red if desabasto_dias > 0 else CLASS_Green}{desabasto_dias} días{CLASS_Reset}") 
+            print("-" * 75) # Gráfica en Diente de Sierra (Sawtooth chart) plt.figure(figsize=(10, 4.5)) 
+            
+            plt.plot(df['Pedido Hecho'], df['Inventario Inicial'], color='#2ca02c', lw=2, label='Inventario Disponible') 
+            plt.axhline(self.rop, color='#ff7f0e', linestyle='--', label=f'Punto de Reorden ROP ({self.rop} unids)') 
+            plt.axhline(0, color='#d62728', linestyle=':', label='Límite de Desabasto') # Marcar días de pedido 
+            dias_ped = df[df['Pedido Hecho'] == True]['Dia'] 
+            plt.scatter(dias_ped, df[df['Pedido Hecho'] == True]['Inventario Inicial'], color='#1f77b4', zorder=5, s=60, label='Orden Colocada') 
+            plt.title('Trayectoria Diaria de Inventario (Gráfica en Diente de Sierra)', fontsize=11, fontweight='bold') 
+            plt.xlabel('Día de Operación') 
+            plt.ylabel('Unidades en Bodega') 
+            plt.legend(loc='upper right') 
+            plt.grid(True, alpha=0.3) 
+            plt.tight_layout() 
+            plt.savefig('grafica_inventarios.png', dpi=150) 
+            plt.close() 
+            
+            print(f"{CLASS_Green}🖼️ Gráfica ejecutiva generada automáticamente: 'grafica_inventarios.png'{CLASS_Reset}\n")
+            
 # Menú interactivo
 def main():
     while True:
@@ -142,12 +232,12 @@ def main():
         if opc == '1':
             SimulacionColas().ejecutar()
         elif opc == '2':
-            print(f"{CLASS_Yellow}Proyecto 2 aún no implementado. Próximamente...{CLASS_Reset}\n")
+            SimulacionInventarios().ejecutar()
         elif opc == '3':
             print(f"{CLASS_Yellow}Proyecto 3 aún no implementado. Próximamente...{CLASS_Reset}\n")
         elif opc == '4':
             SimulacionColas().ejecutar()
-            print(f"{CLASS_Yellow}Proyecto 2 aún no implementado. Próximamente...{CLASS_Reset}\n")
+            SimulacionInventarios().ejecutar()
             print(f"{CLASS_Yellow}Proyecto 3 aún no implementado. Próximamente...{CLASS_Reset}\n")
         elif opc in ['q', 'quit', 'exit']:
             print(f"{CLASS_Cyan}Gracias por usar la Suite de Simulación de Sistemas. ¡Hasta pronto!{CLASS_Reset}")
