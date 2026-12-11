@@ -34,7 +34,7 @@ def print_banner():
     print(f"{CLASS_Reset}")
     
 def animar_carga(texto="Simulacion eventos estocásticos"):
-    print(f"\\n{CLASS_Yellow}⏳ {texto}", end="") 
+    print(f"\n{CLASS_Yellow}⏳{texto}", end="") 
     for _ in range(3): 
         time.sleep(0.12) 
         print(".", end="", flush=True) 
@@ -98,7 +98,7 @@ class SimulacionColas:
         print(f"Tiempo Promedio en Fila: {CLASS_Bold}{espera_prom:.2f} min{CLASS_Reset}")
         print(f"Tiempo Promedio en el Sistema: {sistema_prom:.2f} min")
         print(f"Tiempo Máximo de Espera: {CLASS_Red}{espera_max:.2f} min{CLASS_Reset}")
-        print(f"Ocupación de Cajas (U)  {CLASS_Green}{utilizacion:.2f}%{CLASS_Reset}")
+        print(f"Ocupación de Cajas (U): {CLASS_Green}{utilizacion:.2f}%{CLASS_Reset}")
         print("-"*75)
 
         #Generación de gráfica ejecutiva
