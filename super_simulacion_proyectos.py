@@ -102,7 +102,7 @@ class SimulacionColas:
         print("-"*75)
 
         #Generación de gráfica ejecutiva
-        fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 4, 5))
+        fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 4.5))
 
         #Gráfica 1: Tiempos de espera por clientes
         ax1.plot(df["Cliente"], df["Tiempo Espera"], color='#1f77b4', lw=1.5, label ='Espera en Fila')
@@ -116,7 +116,7 @@ class SimulacionColas:
         #Gráfica 2: Carga por caja
         carga_cajas = df.groupby('Caja')['Duración Servicio'].sum()
         ax2.bar(carga_cajas.index.astype(str), carga_cajas.values, color=['#2ca02c', '#ff7f0e', '#9467bd'])
-        ax2.set_title("Distribución de Trabajo entre Cajas", frontsize=11, fontweight='bold')
+        ax2.set_title("Distribución de Trabajo entre Cajas", fontsize=11, fontweight='bold')
         ax2.set_xlabel("Número de Caja")
         ax2.set_ylabel("Tiempo Total de Atención (min)")
         ax2.grid(True, linestyle='--', alpha=0.3)
@@ -124,7 +124,7 @@ class SimulacionColas:
         plt.tight_layout()
         plt.savefig("simulacion_colas.png", dpi=300)
         plt.close()
-        print(f"{CLASS_Green}Gráfica de resultados generada: simulacion_colas.png{CLASS_Reset}\n")
+        print(f"{CLASS_Green}Gráfica de resultados generada: 'simulacion_colas.png'{CLASS_Reset}\n")
 
 #Proyecto 2: Simulación de Inventarios Estocásticos (OXXO / Amazon)
 class SimulacionInventarios:
@@ -148,7 +148,7 @@ class SimulacionInventarios:
         costo_almacen = 0
         costo_faltantes = 0
         
-        for d in range (1, self.dias + 1):
+        for d in range(1, self.dias + 1):
             if orden_camino:
                 dias_entrega -= 1
                 if dias_entrega == 0:
@@ -188,33 +188,46 @@ class SimulacionInventarios:
                 "Días para Llegada": dias_entrega if orden_camino else 0
             })
             
-            df = pd.DataFrame(historial)
-            costo_total = costo_pedidos + costo_almacen + costo_faltantes
-            
-            print(f"{CLASS_Bold}{CLASS_Cyan}📦 REPORTES DE GESTIÓN DE INVENTARIO Y CADENA DE SUMINISTRO{CLASS_Reset}") 
-            print("-" * 75) 
-            print(f"Días Evaluados              : {self.dias} días") 
-            print(f"Punto de Reorden (ROP)      : {self.rop} unidades") 
-            print(f"Tamaño de Lote (Q)          : {self.q_pedido} unidades") 
-            print(f"Costo Total de Operación    : {CLASS_Bold}${costo_total:,.2f}{CLASS_Reset}") 
-            print(f"Días con Desabasto (Stock)  : {CLASS_Red if desabasto_dias > 0 else CLASS_Green}{desabasto_dias} días{CLASS_Reset}") 
-            print("-" * 75) # Gráfica en Diente de Sierra (Sawtooth chart) plt.figure(figsize=(10, 4.5)) 
-            
-            plt.plot(df['Pedido Hecho'], df['Inventario Inicial'], color='#2ca02c', lw=2, label='Inventario Disponible') 
-            plt.axhline(self.rop, color='#ff7f0e', linestyle='--', label=f'Punto de Reorden ROP ({self.rop} unids)') 
-            plt.axhline(0, color='#d62728', linestyle=':', label='Límite de Desabasto') # Marcar días de pedido 
-            dias_ped = df[df['Pedido Hecho'] == True]['Dia'] 
-            plt.scatter(dias_ped, df[df['Pedido Hecho'] == True]['Inventario Inicial'], color='#1f77b4', zorder=5, s=60, label='Orden Colocada') 
-            plt.title('Trayectoria Diaria de Inventario (Gráfica en Diente de Sierra)', fontsize=11, fontweight='bold') 
-            plt.xlabel('Día de Operación') 
-            plt.ylabel('Unidades en Bodega') 
-            plt.legend(loc='upper right') 
-            plt.grid(True, alpha=0.3) 
-            plt.tight_layout() 
-            plt.savefig('grafica_inventarios.png', dpi=150) 
-            plt.close() 
-            
-            print(f"{CLASS_Green}🖼️ Gráfica ejecutiva generada automáticamente: 'grafica_inventarios.png'{CLASS_Reset}\n")
+        # --- TODO LO SIGUIENTE ESTÁ FUERA DEL CICLO FOR ---
+        df = pd.DataFrame(historial)
+        costo_total = costo_pedidos + costo_almacen + costo_faltantes
+        
+        print(f"{CLASS_Bold}{CLASS_Cyan}📦 REPORTES DE GESTIÓN DE INVENTARIO Y CADENA DE SUMINISTRO{CLASS_Reset}") 
+        print("-" * 75) 
+        print(f"Días Evaluados              : {self.dias} días") 
+        print(f"Punto de Reorden (ROP)      : {self.rop} unidades") 
+        print(f"Tamaño de Lote (Q)          : {self.q_pedido} unidades") 
+        print(f"Costo Total de Operación    : {CLASS_Bold}${costo_total:,.2f}{CLASS_Reset}") 
+        print(f"Días con Desabasto (Stock)  : {CLASS_Red if desabasto_dias > 0 else CLASS_Green}{desabasto_dias} días{CLASS_Reset}") 
+        print("-" * 75) 
+        
+        # Gráfica en Diente de Sierra (Sawtooth chart)
+        plt.figure(figsize=(10, 4.5)) 
+        plt.plot(df['Dia'], df['Inventario Inicial'], color='#2ca02c', lw=2, label='Inventario Disponible') 
+        plt.axhline(self.rop, color='#ff7f0e', linestyle='--', label=f'Punto de Reorden ROP ({self.rop} unids)') 
+        plt.axhline(0, color='#d62728', linestyle=':', label='Límite de Desabasto') 
+        
+        # Marcar días de pedido
+        dias_ped = df[df['Pedido Hecho'] == True]['Dia'] 
+        plt.scatter(dias_ped, df[df['Pedido Hecho'] == True]['Inventario Inicial'], color='#1f77b4', zorder=5, s=60, label='Orden Colocada') 
+        
+        plt.title('Trayectoria Diaria de Inventario (Gráfica en Diente de Sierra)', fontsize=11, fontweight='bold') 
+        plt.xlabel('Día de Operación') 
+        plt.ylabel('Unidades en Bodega') 
+        plt.legend(loc='upper right') 
+        plt.grid(True, alpha=0.3) 
+        plt.tight_layout() 
+        
+        # Nombre incremental para no sobrescribir corridas anteriores
+        contador = 1
+        while os.path.exists(f"grafica_inventarios_{contador}.png"):
+            contador += 1
+        nombre_archivo = f"grafica_inventarios_{contador}.png"
+        
+        plt.savefig(nombre_archivo, dpi=150) 
+        plt.close() 
+        
+        print(f"{CLASS_Green}🖼️ Gráfica ejecutiva generada automáticamente: '{nombre_archivo}'{CLASS_Reset}\n")
             
 # Menú interactivo
 def main():
